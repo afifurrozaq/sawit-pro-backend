@@ -1,0 +1,210 @@
+openapi: "3.0.0"
+info:
+  version: 1.0.0
+  title: Plantation Estate Service
+servers:
+  - url: http://localhost:8080
+paths:
+  /estate:
+    post:
+      summary: Create an estate.
+      operationId: createEstate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEstateRequest"
+      responses:
+        "201":
+          description: Estate created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdResponse"
+        "400":
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /estate/{id}/tree:
+    post:
+      summary: Create a tree in an estate plot.
+      operationId: createTree
+      parameters:
+        - $ref: "#/components/parameters/EstateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTreeRequest"
+      responses:
+        "201":
+          description: Tree created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdResponse"
+        "400":
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Estate not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /estate/{id}/stats:
+    get:
+      summary: Get tree statistics for an estate.
+      operationId: getEstateStats
+      parameters:
+        - $ref: "#/components/parameters/EstateId"
+      responses:
+        "200":
+          description: Estate statistics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstateStatsResponse"
+        "404":
+          description: Estate not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /estate/{id}/drone-plan:
+    get:
+      summary: Get drone monitoring travel distance for an estate.
+      operationId: getDronePlan
+      parameters:
+        - $ref: "#/components/parameters/EstateId"
+        - name: max_distance
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: distance
+          in: query
+          required: false
+          deprecated: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Drone plan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DronePlanResponse"
+        "400":
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Estate not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  parameters:
+    EstateId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    CreateEstateRequest:
+      type: object
+      required:
+        - length
+        - width
+      additionalProperties: false
+      properties:
+        length:
+          type: integer
+          minimum: 1
+          maximum: 50000
+        width:
+          type: integer
+          minimum: 1
+          maximum: 50000
+    CreateTreeRequest:
+      type: object
+      required:
+        - x
+        - y
+        - height
+      additionalProperties: false
+      properties:
+        x:
+          type: integer
+          minimum: 1
+        y:
+          type: integer
+          minimum: 1
+        height:
+          type: integer
+          minimum: 1
+          maximum: 30
+    IdResponse:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+    EstateStatsResponse:
+      type: object
+      required:
+        - count
+        - max
+        - min
+        - median
+      properties:
+        count:
+          type: integer
+        max:
+          type: integer
+        min:
+          type: integer
+        median:
+          type: number
+    DronePlanResponse:
+      type: object
+      required:
+        - distance
+      properties:
+        distance:
+          type: integer
+          format: int64
+        rest:
+          $ref: "#/components/schemas/Coordinate"
+    Coordinate:
+      type: object
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: integer
+        y:
+          type: integer
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
